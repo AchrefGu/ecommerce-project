@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html>
+<head>
+   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Boutique en ligne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .product-image {
+            height: 200px;
+            object-fit: cover;
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .quantity-btn:hover {
+            background-color: #0056b3;
+        }
+        .quantity-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .quantity-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+        .cart-badge {
+            position: relative;
+            top: -10px;
+            right: 5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        .navbar-cart {
+            cursor: pointer;
+        }
+        .price-total {
+            font-weight: bold;
+            color: #28a745;
+        }
+        .dropdown-menu {
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barre de navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="fas fa-store"></i> Ma Boutique
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-user"></i> <span id="username">Compte</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" onclick="showLoginModal()"><i class="fas fa-sign-in-alt"></i> Connexion</a></li>
+                    <li><a class="dropdown-item" href="register.html"><i class="fas fa-user-plus"></i> Inscription</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+                </ul>
+            </div>
+            <div class="nav-item navbar-cart" onclick="window.location.href='cart.html'">
+                <a class="nav-link" href="#">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartCount">0</span>
+                    Panier
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Modal de connexion -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-lock"></i> Connexion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="modalLoginForm">
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="modalEmail" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" id="modalPassword" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </button>
+                </form>
+                <div class="mt-3 text-center">
+                    <a href="register.html">Pas encore de compte ? Inscrivez-vous</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="container mt-4">
+    <h2 class="mb-4">Nos produits</h2>
+    
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Rechercher un produit...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="sortSelect" class="form-select">
+                <option value="default">Trier par</option>
+                <option value="priceAsc">Prix croissant</option>
+                <option value="priceDesc">Prix décroissant</option>
+                <option value="nameAsc">Nom A-Z</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Liste des produits -->
+    <div id="productsList" class="row">
+        <div class="col-12 text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ============================================
+// CONFIGURATION - DÉTECTION AUTOMATIQUE DE L'IP
+// ============================================
+const getApiUrl = () => {
+    const hostname = window.location.hostname;
+    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+        return `http://${hostname}:5000/api`;
+    }
+    return "http://localhost:5000/api";
+};
+
+const API_URL = getApiUrl();
+console.log("📡 API URL:", API_URL);
+
+// URL de base pour les images (sans /api)
+const BASE_URL = API_URL.replace('/api', '');
+console.log("🖼️ Base URL images:", BASE_URL);
+
+let products = [];
+
+// ============================================
+// INITIALISATION
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+    loadProducts();
+    updateCartCount();
+    checkUserStatus();
+    
+    // Écouteurs d'événements
+    document.getElementById('searchInput').addEventListener('input', filterProducts);
+    document.getElementById('sortSelect').addEventListener('change', filterProducts);
+});
+
+// ============================================
+// FONCTIONS UTILISATEUR
+// ============================================
+function checkUserStatus() {
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username");
+    
+    if (token) {
+        document.getElementById('username').textContent = username || 'Utilisateur';
+    }
+}
+
+function showLoginModal() {
+    new bootstrap.Modal(document.getElementById('loginModal')).show();
+}
+
+document.getElementById('modalLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                email: document.getElementById('modalEmail').value,
+                password: document.getElementById('modalPassword').value
+            })
+        });
+        
+        const data = await res.json();
+        
+        if (!res.ok) throw new Error(data.message);
+        
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userRole", data.role);
+        localStorage.setItem("username", data.name || 'Utilisateur');
+        
+        bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+        checkUserStatus();
+        alert('✅ Connecté avec succès !');
+        
+    } catch (error) {
+        alert('❌ ' + error.message);
+    }
+});
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("username");
+    document.getElementById('username').textContent = 'Compte';
+    alert("Déconnecté avec succès");
+}
+
+// ============================================
+// FONCTIONS PRODUITS
+// ============================================
+async function loadProducts() {
+    try {
+        const res = await fetch(`${API_URL}/products`);
+        products = await res.json();
+        console.log("📦 Produits chargés:", products.length);
+        displayProducts(products);
+    } catch (error) {
+        console.error("❌ Erreur chargement:", error);
+        document.getElementById('productsList').innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Erreur de chargement des produits. Vérifiez que le serveur est lancé.
+                </div>
+            </div>`;
+    }
+}
+
+function displayProducts(productsToShow) {
+    const container = document.getElementById('productsList');
+    
+    if (!productsToShow || productsToShow.length === 0) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Aucun produit trouvé
+                </div>
+            </div>`;
+        return;
+    }
+    
+    container.innerHTML = productsToShow.map(product => {
+        const cartItem = getCartItem(product._id);
+        const quantity = cartItem ? cartItem.quantity : 0;
+        
+        // Construction de l'URL de l'image
+        let imageUrl = 'https://via.placeholder.com/300x200?text=Produit';
+        if (product.image) {
+            imageUrl = `${BASE_URL}/uploads/${product.image}`;
+        }
+        
+        return `
+            <div class="col-md-4 mb-4">
+                <div class="card product-card">
+                    <img src="${imageUrl}" 
+                         class="card-img-top product-image" 
+                         alt="${product.name}"
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/300x200?text=Image+non+disponible'"
+                         style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">${product.name}</h5>
+                        <p class="card-text text-truncate">${product.description || 'Aucune description'}</p>
+                        <p class="card-text"><strong class="text-primary fs-4">${product.price} €</strong></p>
+                        
+                        <!-- Contrôle de quantité -->
+                        <div class="quantity-control">
+                            <button class="quantity-btn" onclick="updateQuantity('${product._id}', -1)" ${quantity === 0 ? 'disabled' : ''}>
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <span class="quantity-display" id="qty-${product._id}">${quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity('${product._id}', 1)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Prix total pour ce produit -->
+                        <div class="text-center mb-2">
+                            <small class="text-muted">Total: </small>
+                            <span class="price-total" id="total-${product._id}">
+                                ${(quantity * product.price).toFixed(2)} €
+                            </span>
+                        </div>
+                        
+                        <!-- Bouton commander -->
+                        <button class="btn btn-success w-100" onclick="goToCart()">
+                            <i class="fas fa-shopping-cart"></i> Commander
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function filterProducts() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+    
+    let filtered = [...products];
+    
+    // Filtre par recherche
+    if (searchTerm) {
+        filtered = filtered.filter(p => 
+            p.name.toLowerCase().includes(searchTerm) || 
+            (p.description && p.description.toLowerCase().includes(searchTerm))
+        );
+    }
+    
+    // Tri
+    switch(sortBy) {
+        case 'priceAsc':
+            filtered.sort((a, b) => a.price - b.price);
+            break;
+        case 'priceDesc':
+            filtered.sort((a, b) => b.price - a.price);
+            break;
+        case 'nameAsc':
+            filtered.sort((a, b) => a.name.localeCompare(b.name));
+            break;
+    }
+    
+    displayProducts(filtered);
+}
+
+// ============================================
+// FONCTIONS PANIER
+// ============================================
+function getCartItem(productId) {
+    const cart = JSON.parse(localStorage.getItem('cart')) || {};
+    return cart[productId];
+}
+
+function updateQuantity(productId, change) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || {};
+    
+    // Trouver le produit dans la liste
+    const product = products.find(p => p._id === productId);
+    if (!product) return;
+    
+    // Quantité actuelle
+    const currentQty = cart[productId]?.quantity || 0;
+    const newQuantity = Math.max(0, currentQty + change);
+    
+    if (newQuantity === 0) {
+        delete cart[productId];
+    } else {
+        cart[productId] = {
+            quantity: newQuantity,
+            price: product.price,
+            name: product.name,
+            image: product.image
+        };
+    }
+    
+    localStorage.setItem('cart', JSON.stringify(cart));
+    
+    // Mettre à jour l'affichage
+    const qtyElement = document.getElementById(`qty-${productId}`);
+    const totalElement = document.getElementById(`total-${productId}`);
+    
+    if (qtyElement) qtyElement.textContent = newQuantity;
+    if (totalElement) totalElement.textContent = (newQuantity * product.price).toFixed(2) + ' €';
+    
+    // Activer/désactiver le bouton -
+    const minusBtn = document.querySelector(`button[onclick*="'${productId}'"][onclick*="-1"]`);
+    if (minusBtn) {
+        minusBtn.disabled = newQuantity === 0;
+    }
+    
+    updateCartCount();
+}
+
+function updateCartCount() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || {};
+    const count = Object.values(cart).reduce((sum, item) => sum + (item.quantity || 0), 0);
+    document.getElementById('cartCount').textContent = count;
+}
+
+function goToCart() {
+    window.location.href = "cart.html";
+}
+
+// Test des images au chargement (optionnel)
+function testImages() {
+    setTimeout(() => {
+        console.log("🔍 Test des URLs d'images:");
+        const images = document.querySelectorAll('.product-image');
+        images.forEach((img, index) => {
+            console.log(`Image ${index + 1}:`, img.src);
+        });
+    }, 1000);
+}
+
+// Appeler testImages après le chargement
+setTimeout(testImages, 1500);
+</script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>

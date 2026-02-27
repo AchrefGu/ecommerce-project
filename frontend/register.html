@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Inscription</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+ <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+        <link rel="stylesheet" href="css/style.css">
+
+  </head>
+<body class="container mt-5">
+
+<h2>Inscription</h2>
+
+<form id="registerForm">
+  <input type="text" id="name" class="form-control mb-3" placeholder="Nom" required>
+  <input type="email" id="email" class="form-control mb-3" placeholder="Email" required>
+  <input type="password" id="password" class="form-control mb-3" placeholder="Mot de passe" required>
+  <button class="btn btn-success">Créer compte</button>
+</form>
+
+<p class="mt-3">
+  Déjà un compte ? <a href="login.html">Connexion</a>
+</p>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const name = document.getElementById("name");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/register", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        name: name.value,
+        email: email.value.trim().toLowerCase(),
+        password: password.value
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Erreur lors de l'inscription");
+      return;
+    }
+
+    alert("Compte créé avec succès !");
+    window.location.href = "login.html";
+  } catch (error) {
+    alert("Erreur de connexion au serveur. Vérifiez que le backend est bien lancé sur le port 5000.");
+    console.error("Erreur:", error);
+  }
+});
+</script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
